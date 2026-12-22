@@ -15,6 +15,7 @@ export const routes: Routes = [
     { path: '', pathMatch: 'full', title: 'Hồ sơ cá nhân | Booking Schedule', loadComponent: () => import('./pages/profile/profile-detail/profile-details').then(m => m.ProfileDetails) },
     { path: 'appointments', title: 'Lịch sử đặt khám | Booking Schedule', loadComponent: () => import('./pages/appointment-history/appointment-history').then(m => m.AppointmentHistory) },
     { path: 'appointments/:id', title: 'Chi tiết lịch hẹn | Booking Schedule', loadComponent: () => import('./pages/appointment-detail/appointment-detail').then(m => m.AppointmentDetail) },
+    { path: 'notifications', title: 'Thông báo của tôi | Booking Schedule', loadComponent: () => import('./pages/notifications/notifications').then(m => m.Notifications) },
     { path: 'insurance', title: 'Bảo hiểm y tế | Booking Schedule', data: { section: 'insurance' }, loadComponent: () => import('./pages/profile/profile-detail/profile-details').then(m => m.ProfileDetails) },
   ] },
   { path: '**', redirectTo: '404' },

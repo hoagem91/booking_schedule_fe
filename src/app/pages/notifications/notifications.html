@@ -1,0 +1,36 @@
+<section class="inbox" aria-labelledby="inbox-title">
+  <header class="inbox-header">
+    <div><span class="eyebrow">TÀI KHOẢN</span><h1 id="inbox-title">Thông báo của tôi</h1>
+      <p>Theo dõi cập nhật về lịch hẹn và các thông báo dành cho bạn.</p>
+    </div>
+    <button type="button" class="secondary" (click)="markAllRead()" [disabled]="saving() || unreadCount() === 0">
+      {{ saving() ? 'Đang cập nhật…' : 'Đánh dấu tất cả đã đọc' }}
+    </button>
+  </header>
+  <div class="filters" aria-label="Lọc thông báo">
+    <button type="button" [class.selected]="!unreadOnly()" [attr.aria-pressed]="!unreadOnly()" (click)="selectFilter(false)">Tất cả</button>
+    <button type="button" [class.selected]="unreadOnly()" [attr.aria-pressed]="unreadOnly()" (click)="selectFilter(true)">Chưa đọc</button>
+  </div>
+  @if (feedback()) { <p class="feedback" role="status">{{ feedback() }}</p> }
+  @if (error()) {
+    <div class="state" role="alert"><p>{{ error() }}</p><button type="button" class="secondary" (click)="retry()">Tải lại</button></div>
+  } @else if (loading() && !result()) {
+    <p class="state" role="status">Đang tải thông báo…</p>
+  } @else if (result(); as data) {
+    <div class="items">
+      @for (item of data.content; track item.id) {
+        <app-notification-item [item]="item" />
+      } @empty {
+        <p class="state">{{ unreadOnly() ? 'Bạn không có thông báo chưa đọc.' : 'Bạn chưa có thông báo nào.' }}</p>
+      }
+    </div>
+    @if (data.totalPages > 1) {
+      <nav class="pagination" aria-label="Phân trang thông báo">
+        <button type="button" class="secondary" [disabled]="data.first || loading()" (click)="changePage(page() - 1)">Trang trước</button>
+        <span>Trang {{ page() + 1 }} / {{ data.totalPages }}</span>
+        <button type="button" class="secondary" [disabled]="data.last || loading()" (click)="changePage(page() + 1)">Trang sau</button>
+      </nav>
+    }
+  }
+  <a class="history-link" routerLink="/profile/appointments">Lịch hẹn của tôi</a>
+</section>

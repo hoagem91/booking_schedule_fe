@@ -1,0 +1,19 @@
+:host { display: block; min-width: 0; }
+.inbox { color: #263e32; }
+.inbox-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.3px; color: #167c40; }
+h1 { margin: 5px 0 6px; font-size: clamp(24px, 3vw, 32px); line-height: 1.25; }
+.inbox-header p { margin: 0; font-size: 14px; color: #607468; line-height: 1.6; }
+button { font: inherit; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+.secondary { min-height: 38px; padding: 8px 12px; color: #167c40; background: #fff; border: 1px solid #d5e6d9; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.filters { display: flex; gap: 8px; margin-bottom: 14px; }
+.filters button { padding: 8px 15px; border: 1px solid #dce8df; background: #fff; border-radius: 20px; font-size: 13px; color: #506358; }
+.filters button.selected { background: #168341; border-color: #168341; color: #fff; font-weight: 600; }
+.items, .state { border: 1px solid #dce8df; border-radius: 8px; background: #fff; overflow: hidden; }
+.state { padding: 18px; color: #506358; font-size: 14px; }
+.state p { margin: 0 0 8px; }
+.feedback { color: #167c40; font-size: 14px; }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; font-size: 13px; color: #506358; }
+.history-link { display: inline-block; margin-top: 20px; color: #167c40; font-size: 14px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #168341; outline-offset: 2px; }

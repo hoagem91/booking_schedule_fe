@@ -1,0 +1,13 @@
+@let notification = item();
+<button type="button" class="notification-item" [class.unread]="!notification.isRead"
+  [disabled]="busy()" (click)="open()">
+  <span class="indicator" aria-hidden="true"></span>
+  <span class="item-body">
+    <span class="item-meta">{{ typeLabel(notification.type) }} <span aria-hidden="true">·</span>
+      {{ notification.createdAt | date:'HH:mm, dd/MM/yyyy' }}</span>
+    <strong>{{ notification.title }}</strong>
+    <span class="item-content">{{ displayContent(notification) }}</span>
+    @if (!notification.isRead) { <span class="sr-only">Chưa đọc</span> }
+  </span>
+</button>
+@if (error()) { <p class="item-error" role="alert">{{ error() }}</p> }

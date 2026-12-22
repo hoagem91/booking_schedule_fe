@@ -1,0 +1,20 @@
+:host { display: block; }
+.bell { position: relative; }
+.bell-button { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #dce8df; border-radius: 50%; background: #f4f9f5; color: #167c40; cursor: pointer; }
+.bell-button:hover, .bell-button[aria-expanded='true'] { background: #e2f1e7; }
+.bell-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.badge { position: absolute; top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 4px; display: grid; place-items: center; border: 2px solid #fff; border-radius: 12px; color: #fff; background: #b52b26; font-size: 10px; font-weight: 700; line-height: 1; }
+.popover { position: absolute; z-index: 110; right: 0; top: calc(100% + 12px); width: min(370px, calc(100vw - 32px)); border: 1px solid #dce8df; border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 12px 32px #173b4221; }
+.popover header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; color: #263e32; border-bottom: 1px solid #e5ece7; }
+.popover header strong { font-size: 16px; }
+.popover header span { color: #64766b; font-size: 12px; }
+.popover-content { max-height: 380px; overflow-y: auto; }
+.state { padding: 14px 16px; margin: 0; font-size: 13px; color: #506358; }
+.retry { margin: 0 16px 14px; border: 0; background: none; color: #167c40; cursor: pointer; text-decoration: underline; }
+.all-link { display: block; padding: 13px; text-align: center; color: #167c40; font-size: 14px; font-weight: 600; text-decoration: none; border-top: 1px solid #e5ece7; }
+.all-link:hover { background: #f2f7f3; }
+button:focus-visible, a:focus-visible { outline: 2px solid #168341; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .popover { position: fixed; top: auto; right: 16px; margin-top: 8px; }
+  .popover-content { max-height: min(380px, 50vh); }
+}

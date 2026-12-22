@@ -5,11 +5,12 @@ import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient/patient.service';
 import { SITE_INFO } from '../../constants/site-info';
+import { NotificationBell } from '../notifications/notification-bell/notification-bell';
 
 @Component({
   selector: 'app-site-header',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, NotificationBell],
   templateUrl: './site-header.html',
   styleUrl: './site-header.css',
 })

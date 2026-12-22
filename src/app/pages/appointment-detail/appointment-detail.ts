@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize, Subscription } from 'rxjs';
 import { AppointmentService } from '../../services/appointment/appointment.service';
+import { NotificationService } from '../../services/notification/notification.service';
 import { AppointmentHistoryItem } from '../../models/appointment.model';
 import { appointmentErrorMessage, appointmentResponseSucceeded, appointmentStatusLabels,
   decodeAppointmentText } from '../../utils/appointment/appointment-ui.utils';
@@ -16,6 +17,7 @@ import { appointmentErrorMessage, appointmentResponseSucceeded, appointmentStatu
 })
 export class AppointmentDetail {
   private readonly appointmentService = inject(AppointmentService);
+  private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private readonly actionDialog = viewChild<ElementRef<HTMLDialogElement>>('actionDialog');
@@ -27,6 +29,7 @@ export class AppointmentDetail {
   readonly error = signal('');
   readonly actionError = signal('');
   readonly feedback = signal('');
+  readonly showNotificationLink = signal(false);
   readonly action = signal<'cancel' | 'review' | null>(null);
   readonly decodeText = decodeAppointmentText;
   readonly statusLabels = appointmentStatusLabels;
@@ -116,6 +119,7 @@ export class AppointmentDetail {
       this.actionError.set('Nội dung không được vượt quá 2.000 ký tự.');
       return;
     }
+    this.showNotificationLink.set(false);
     this.saving.set(true);
     this.actionError.set('');
     if (action === 'cancel') {
@@ -128,6 +132,8 @@ export class AppointmentDetail {
               return;
             }
             this.appointment.set(res.result);
+            this.notifications.changed();
+            this.showNotificationLink.set(true);
             this.finishAction('Lịch hẹn đã được hủy thành công.');
           },
           error: error => this.actionError.set(appointmentErrorMessage(error))
