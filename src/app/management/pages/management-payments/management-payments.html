@@ -1,52 +1,249 @@
-<header class="intro"><div><span class="eyebrow">QUẢN LÝ THU PHÍ</span><h1>Thanh toán payOS</h1><p>Theo dõi khoản thu và đối chiếu từng lần thanh toán.</p></div><button type="button" [disabled]="refreshing()" (click)="needsReview()">Giao dịch cần đối soát</button></header>
-<nav class="tabs" aria-label="Loại dữ liệu thanh toán"><button type="button" [class.active]="mode() === 'payments'" [disabled]="refreshing()" (click)="changeMode('payments')">Khoản thu</button><button type="button" [class.active]="mode() === 'transactions'" [disabled]="refreshing()" (click)="changeMode('transactions')">Lần thanh toán</button></nav>
-<section class="panel">
-  <form class="filters" (ngSubmit)="search()">
+<div class="payments-header">
+  <div class="payment-modes" aria-label="Loại dữ liệu thanh toán">
+    <button nz-button type="button" [nzType]="mode() === 'payments' ? 'primary' : 'default'"
+            [attr.aria-pressed]="mode() === 'payments'" [disabled]="refreshing()" (click)="changeMode('payments')">
+      Khoản thu
+    </button>
+    <button nz-button type="button" [nzType]="mode() === 'transactions' ? 'primary' : 'default'"
+            [attr.aria-pressed]="mode() === 'transactions'" [disabled]="refreshing()" (click)="changeMode('transactions')">
+      Lần thanh toán
+    </button>
+  </div>
+  <button nz-button type="button" [disabled]="refreshing()" (click)="needsReview()">
+    <nz-icon nzType="exclamation-circle" />
+    Giao dịch cần đối soát
+  </button>
+</div>
+
+<form class="payments-toolbar" [formGroup]="searchForm" (ngSubmit)="onBtnSearch()">
+  <div class="payments-filters">
     @if (mode() === 'payments') {
-      <label class="keyword">Tìm khoản thu<input name="keyword" [(ngModel)]="keyword" maxlength="100" placeholder="Mã khoản thu, lịch hẹn, mã hoặc tên bệnh nhân" /></label>
-      <label>Trạng thái khoản thu<select name="paymentStatus" [(ngModel)]="paymentStatus"><option value="">Tất cả trạng thái</option>@for (status of paymentStatuses; track status) { <option [value]="status">{{ labels[status] }}</option> }</select></label>
-      <label>ID lịch hẹn<input type="number" min="1" step="1" name="appointmentId" [(ngModel)]="appointmentId" /></label>
-      <label>Từ ngày tạo<input type="date" name="fromDate" [(ngModel)]="fromDate" /></label><label>Đến ngày tạo<input type="date" name="toDate" [(ngModel)]="toDate" /></label>
+      <nz-input-group [nzSuffix]="searchIcon">
+        <input nz-input formControlName="keyword" maxlength="100" aria-label="Tìm khoản thu"
+               placeholder="Mã khoản thu, lịch hẹn, mã hoặc tên bệnh nhân" />
+      </nz-input-group>
     } @else {
-      <label>Trạng thái lần thử<select name="transactionStatus" [(ngModel)]="transactionStatus"><option value="">Tất cả trạng thái</option>@for (status of transactionStatuses; track status) { <option [value]="status">{{ labels[status] }}</option> }</select></label>
-      <label>Mã giao dịch chính xác<input name="txnRef" [(ngModel)]="txnRef" inputmode="numeric" placeholder="txnRef" /></label>
-      <label>ID khoản thu<input type="number" min="1" step="1" name="paymentId" [(ngModel)]="paymentId" /></label>
+      <nz-input-group [nzSuffix]="searchIcon">
+        <input nz-input formControlName="txnRef" inputmode="numeric" aria-label="Mã giao dịch payOS"
+               placeholder="Mã giao dịch chính xác (txnRef)" />
+      </nz-input-group>
     }
-    <button class="primary" type="submit" [disabled]="loading()">Lọc dữ liệu</button><button type="button" [disabled]="loading()" (click)="clearFilters()">Đặt lại</button>
-  </form>
-  @if (error()) { <p class="alert error" role="alert">{{ error() }}</p> }
-  @if (loading()) { <p role="status">Đang tải dữ liệu…</p> }
-  <div class="table-scroll" [attr.aria-busy]="loading()"><table>
-    @if (mode() === 'payments') {
-      <thead><tr><th>Khoản thu / lịch hẹn</th><th>Bệnh nhân</th><th>Số tiền</th><th>Trạng thái khoản thu</th><th>Ngày tạo (UTC+7)</th><th></th></tr></thead><tbody>
-      @for (item of payments()?.content ?? []; track item.id) { <tr><td><strong>{{ item.paymentCode }}</strong><small>{{ item.appointmentCode }} · ID {{ item.appointmentId }}</small></td><td>{{ item.patientName }}<small>{{ item.patientCode }} · {{ item.patientPhone || 'Chưa có SĐT' }}</small></td><td>{{ item.amount | currency:'VND':'symbol':'1.0-0':'vi' }}</td><td><span [class]="'badge ' + item.paymentStatus">{{ labels[item.paymentStatus] }}</span></td><td>{{ clinicDate(item.createdAt) | date:'HH:mm dd/MM/yyyy':'+0700' }}</td><td><button type="button" [disabled]="loading() || refreshing()" (click)="openPayment(item.id)">Chi tiết</button></td></tr> }
-      @empty { @if (!loading()) { <tr><td colspan="6" class="empty">Không có khoản thu phù hợp.</td></tr> } }
-      </tbody>
-    } @else {
-      <thead><tr><th>Mã giao dịch</th><th>ID khoản / lịch</th><th>Số tiền</th><th>Trạng thái lần thử</th><th>Trạng thái payOS</th><th></th></tr></thead><tbody>
-      @for (item of transactions()?.content ?? []; track item.id) { <tr><td>{{ item.txnRef }}<small>{{ clinicDate(item.createdAt) | date:'HH:mm dd/MM/yyyy':'+0700' }}</small></td><td>{{ item.paymentId }} / {{ item.appointmentId }}</td><td>{{ item.amount | currency:'VND':'symbol':'1.0-0':'vi' }}</td><td><span [class]="'badge ' + item.status">{{ labels[item.status] }}</span></td><td>{{ item.providerStatus || 'Chưa có' }}</td><td><button type="button" [disabled]="loading() || refreshing()" (click)="openTransaction(item.txnRef)">Xem giao dịch</button></td></tr> }
-      @empty { @if (!loading()) { <tr><td colspan="6" class="empty">Không có giao dịch phù hợp.</td></tr> } }
-      </tbody>
-    }
-  </table></div>
-  @if (currentPage(); as page) { <footer class="pagination"><span>{{ page.totalElements }} kết quả · Trang {{ page.totalPages ? page.number + 1 : 0 }}/{{ page.totalPages }}</span><div><button type="button" [disabled]="page.first || loading()" (click)="search(page.number - 1)">Trước</button><button type="button" [disabled]="page.last || loading()" (click)="search(page.number + 1)">Sau</button></div></footer> }
-</section>
-@if (detailLoading() || selected() || selectedTransaction() || detailError()) {
-  <section class="panel detail" aria-labelledby="payment-detail-title"><div class="detail-heading"><h2 id="payment-detail-title">Chi tiết khoản thu</h2><button type="button" [disabled]="refreshing()" (click)="closeDetail()">Đóng chi tiết</button></div>
-    @if (detailLoading()) { <p role="status">Đang tải chi tiết khoản thu và lịch sử…</p> }
-    @if (detailError()) { <p class="alert error" role="alert">{{ detailError() }}</p> }
-    @if (feedback()) { <p class="alert" role="status">{{ feedback() }}</p> }
-    @if (selected(); as item) {
-      <div class="detail-grid"><div><small>Mã khoản thu</small><strong>{{ item.paymentCode }}</strong><p>Lịch hẹn: {{ item.appointmentCode }} (ID {{ item.appointmentId }})</p></div><div><small>Bệnh nhân</small><strong>{{ item.patientName }}</strong><p>{{ item.patientCode }} · {{ item.patientPhone || 'Chưa có SĐT' }}</p></div><div><small>Số tiền khoản thu</small><strong class="price">{{ item.amount | currency:'VND':'symbol':'1.0-0':'vi' }}</strong><p>{{ item.paymentMethod }} · {{ labels[item.paymentStatus] }}</p></div></div>
-      <p>Tham chiếu ngân hàng: {{ item.transactionCode || 'Chưa ghi nhận' }} · Đã thu lúc: {{ item.paidAt ? (clinicDate(item.paidAt) | date:'HH:mm dd/MM/yyyy':'+0700') : 'Chưa ghi nhận' }}</p>
-    }
-    @if (selectedTransaction(); as txn) { <div class="alert"><strong>Giao dịch {{ txn.txnRef }} · {{ labels[txn.status] }}</strong><p>payOS: {{ txn.providerStatus || 'Chưa có' }} · Tham chiếu: {{ txn.providerTransactionNo || 'Chưa có' }}</p><p>Hết hạn: {{ clinicDate(txn.expiresAt) | date:'HH:mm dd/MM/yyyy':'+0700' }} · Thanh toán lúc: {{ txn.paidAt ? (clinicDate(txn.paidAt) | date:'HH:mm dd/MM/yyyy':'+0700') : 'Chưa ghi nhận' }}</p><button type="button" [disabled]="refreshing() || detailLoading() || txn.provider !== 'PAYOS'" (click)="refresh(txn.txnRef)">Đồng bộ giao dịch này</button></div> }
-    <h3>Các lần thanh toán payOS của khoản thu</h3><div class="table-scroll"><table><thead><tr><th>Mã giao dịch</th><th>Số tiền</th><th>Trạng thái</th><th>payOS</th><th>Đối chiếu</th></tr></thead><tbody>
-      @for (txn of history()?.content ?? []; track txn.id) { <tr><td>{{ txn.txnRef }}<small>{{ clinicDate(txn.createdAt) | date:'HH:mm dd/MM/yyyy':'+0700' }}</small></td><td>{{ txn.amount | currency:'VND':'symbol':'1.0-0':'vi' }}</td><td><span [class]="'badge ' + txn.status">{{ labels[txn.status] }}</span></td><td>{{ txn.providerStatus || 'Chưa có' }}</td><td><button type="button" [disabled]="refreshing() || detailLoading() || txn.provider !== 'PAYOS'" (click)="refresh(txn.txnRef)">{{ refreshing() ? 'Đang kiểm tra…' : 'Đồng bộ payOS' }}</button></td></tr> }
-      @empty { @if (!detailLoading()) { <tr><td colspan="5" class="empty">Chưa có lần thanh toán payOS.</td></tr> } }
-    </tbody></table></div>
-    @if (history(); as page) { <footer class="pagination"><span>{{ page.totalElements }} lần thử · Trang {{ page.totalPages ? page.number + 1 : 0 }}/{{ page.totalPages }}</span><div><button type="button" [disabled]="page.first || detailLoading() || refreshing()" (click)="historyPage(page.number - 1)">Trước</button><button type="button" [disabled]="page.last || detailLoading() || refreshing()" (click)="historyPage(page.number + 1)">Sau</button></div></footer> }
-    <p class="fine-print">Giao dịch cần đối soát phải được phòng khám xử lý riêng. Đồng bộ chỉ tra cứu payOS; không chuyển tiền hoặc ép thành công.</p>
-  </section>
+    <ng-template #searchIcon>
+      <button type="submit" nz-button nzType="text" aria-label="Tìm kiếm">
+        <nz-icon nzType="search" />
+      </button>
+    </ng-template>
+  </div>
+
+  <div class="payments-actions">
+    <button nz-button type="button" aria-label="Tải lại dữ liệu" nz-tooltip nzTooltipTitle="Tải lại"
+            (click)="loadData()">
+      <nz-icon nzType="reload" />
+    </button>
+    <app-setting-table
+      [tableKey]="mode() === 'payments' ? 'management-payments' : 'management-payment-transactions'"
+      [tableColumnData]="tableColumns"
+      (tableColumnDataOutput)="setDataTableColumns($event)" />
+  </div>
+</form>
+
+@if (listError()) {
+  <div class="payments-error" role="alert">
+    <span>{{ listError() }}</span>
+    <button nz-button type="button" nzSize="small" (click)="loadData()">Thử lại</button>
+  </div>
 }
-<p class="fine-print">Danh sách khoản thu lọc theo phương thức hiện tại PAYOS. Mục Lần thanh toán hiển thị lịch sử payOS, kể cả khi khoản thu đã đổi phương thức. Số tiền các lần thử không phải doanh thu.</p>
+
+<app-share-table
+  [actionsTemplate]="actionsCell"
+  [expandConfig]="{ expandRow: false, expandMultiple: false }"
+  [columns]="_visibleColumns"
+  [dataSource]="dataSource"
+  [loading]="isLoadingDataSource()"
+  [total]="total"
+  [currentPage]="currentPage"
+  [pageSize]="pageSize"
+  [pageSizeOptions]="[10, 20, 50]"
+  [showTotal]="true"
+  [paginationItemLabel]="mode() === 'payments' ? 'khoản thu' : 'giao dịch'"
+  [scrollY]="tableScrollY"
+  [scrollX]="tableScrollX"
+  (queryParamsChange)="onQueryParamsChange($event)">
+
+  <ng-template #customCell let-data let-column="column">
+    @switch (column.key) {
+      @case ('paymentCode') {
+        <a class="cell-link" (click)="openPayment(data.id)">
+          <span class="font-medium text-gray-900">{{ data.paymentCode }}</span>
+          <span class="text-xs text-gray-500">{{ data.appointmentCode }}</span>
+        </a>
+      }
+      @case ('patientName') {
+        <div class="cell-stack">
+          <span class="font-medium text-gray-900">{{ data.patientName }}</span>
+          <span nz-typography nzType="secondary" class="text-xs"
+                [nzCopyable]="!!data.patientCode" [nzCopyText]="data.patientCode"
+                [nzCopyTooltips]="['Sao chép mã bệnh nhân', 'Đã sao chép']">
+            {{ data.patientCode }}
+          </span>
+        </div>
+      }
+      @case ('paymentStatus') {
+        <nz-tag [nzColor]="statusColor(data.paymentStatus)">{{ statusLabel(data.paymentStatus) }}</nz-tag>
+      }
+      @case ('createdAt') {
+        {{ clinicDate(data.createdAt) | date:'dd/MM/yyyy'}}
+      }
+      @case ('txnRef') {
+        <a class="cell-link" (click)="openTransaction(data.txnRef)">
+          <span class="font-medium text-gray-900">{{ data.txnRef }}</span>
+          <span class="text-xs text-gray-500">{{ clinicDate(data.createdAt) | date:'dd/MM/yyyy' }}</span>
+        </a>
+      }
+      @case ('paymentId') {
+        {{ data.paymentId }} / {{ data.appointmentId }}
+      }
+      @case ('status') {
+        <nz-tag [nzColor]="statusColor(data.status)">{{ statusLabel(data.status) }}</nz-tag>
+      }
+      @case ('providerStatus') {
+        {{ data.providerStatus || 'Chưa có' }}
+      }
+    }
+  </ng-template>
+
+  <ng-template #actionsCell let-data>
+    @if (mode() === 'payments') {
+      <button class="!text-blue-500 text-sm" nz-button nzType="text" nzSize="small" type="button"
+              aria-label="Xem chi tiết khoản thu" nz-tooltip nzTooltipTitle="Xem chi tiết"
+              [disabled]="isLoadingDataSource() || refreshing()" (click)="openPayment(data.id)">
+        <nz-icon nzType="eye" />
+      </button>
+    } @else {
+      <button class="!text-blue-500 text-sm" nz-button nzType="text" nzSize="small" type="button"
+              aria-label="Xem giao dịch" nz-tooltip nzTooltipTitle="Xem giao dịch"
+              [disabled]="isLoadingDataSource() || refreshing()" (click)="openTransaction(data.txnRef)">
+        <nz-icon nzType="eye" />
+      </button>
+    }
+  </ng-template>
+</app-share-table>
+
+<nz-drawer
+  [nzVisible]="detailOpen()"
+  nzTitle="Chi tiết khoản thu"
+  [nzWidth]="'min(860px, 100vw)'"
+  [nzMaskClosable]="!refreshing()"
+  [nzClosable]="!refreshing()"
+  [nzKeyboard]="!refreshing()"
+  (nzOnClose)="closeDetail()">
+  <ng-container *nzDrawerContent>
+    @if (detailLoading()) {
+      <div class="drawer-loading">
+        <nz-spin nzSimple nzTip="Đang tải chi tiết khoản thu…" />
+      </div>
+    }
+    @if (detailError()) {
+      <nz-alert nzType="error" [nzMessage]="detailError()" nzShowIcon class="drawer-alert" />
+    }
+    @if (feedback()) {
+      <nz-alert nzType="info" [nzMessage]="feedback()" nzShowIcon class="drawer-alert" />
+    }
+
+    @if (selected(); as item) {
+      <nz-descriptions nzBordered nzSize="small" [nzColumn]="{ xxl: 2, xl: 2, lg: 2, md: 2, sm: 1, xs: 1 }" class="drawer-section">
+        <nz-descriptions-item nzTitle="Mã khoản thu">
+          <strong>{{ item.paymentCode }}</strong>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Lịch hẹn">
+          {{ item.appointmentCode }} (ID {{ item.appointmentId }})
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Bệnh nhân">
+          <strong>{{ item.patientName }}</strong>
+          (<span nz-typography [nzCopyable]="!!item.patientCode" [nzCopyText]="item.patientCode"
+                 [nzCopyTooltips]="['Sao chép mã bệnh nhân', 'Đã sao chép']">{{ item.patientCode }}</span>
+          · {{ item.patientPhone || 'Chưa có SĐT' }})
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Số tiền">
+          <strong class="drawer-price">{{ item.amount.toLocaleString('de-DE') }} VNĐ</strong>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Trạng thái">
+          <nz-tag [nzColor]="statusColor(item.paymentStatus)">{{ labels[item.paymentStatus] }}</nz-tag>
+          <span class="text-xs text-gray-500 ml-1">({{ item.paymentMethod }})</span>
+        </nz-descriptions-item>
+        <nz-descriptions-item nzTitle="Tham chiếu / Đã thu">
+          {{ item.transactionCode || 'Chưa ghi nhận' }} ·
+          {{ item.paidAt ? (clinicDate(item.paidAt) | date:'HH:mm dd/MM/yyyy':'+0700') : 'Chưa ghi nhận' }}
+        </nz-descriptions-item>
+      </nz-descriptions>
+    }
+
+    @if (selectedTransaction(); as txn) {
+      <div class="txn-highlight">
+        <div class="txn-highlight__info">
+          <strong>Giao dịch {{ txn.txnRef }} · {{ labels[txn.status] }}</strong>
+          <p>payOS: {{ txn.providerStatus || 'Chưa có' }} · Tham chiếu: {{ txn.providerTransactionNo || 'Chưa có' }}</p>
+          <p>Hết hạn: {{ clinicDate(txn.expiresAt) | date:'HH:mm dd/MM/yyyy':'+0700' }} ·
+            Thanh toán lúc: {{ txn.paidAt ? (clinicDate(txn.paidAt) | date:'HH:mm dd/MM/yyyy':'+0700') : 'Chưa ghi nhận' }}</p>
+        </div>
+        <button nz-button nzType="primary" type="button"
+                [nzLoading]="refreshing()"
+                [disabled]="detailLoading() || txn.provider !== 'PAYOS'"
+                (click)="refresh(txn.txnRef)">
+          Đồng bộ giao dịch này
+        </button>
+      </div>
+    }
+
+    <h3 class="drawer-subtitle">Các lần thanh toán payOS</h3>
+    <nz-table
+      #historyTable
+      nzSize="small"
+      [nzData]="history()?.content ?? []"
+      [nzFrontPagination]="false"
+      [nzLoading]="detailLoading()"
+      [nzTotal]="history()?.totalElements ?? 0"
+      [nzPageIndex]="(history()?.number ?? 0) + 1"
+      [nzPageSize]="history()?.size ?? 20"
+      (nzPageIndexChange)="historyPage($event - 1)"
+      nzNoResult="Chưa có lần thanh toán payOS.">
+      <thead>
+        <tr>
+          <th>Mã giao dịch</th>
+          <th nzAlign="right">Số tiền</th>
+          <th nzAlign="center">Trạng thái</th>
+          <th nzAlign="center">payOS</th>
+          <th nzAlign="center">Đối chiếu</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (txn of historyTable.data; track txn.id) {
+          <tr>
+            <td>
+              <div class="cell-stack">
+                <span>{{ txn.txnRef }}</span>
+                <span class="text-xs text-gray-500">{{ clinicDate(txn.createdAt) | date:'HH:mm dd/MM/yyyy':'+0700' }}</span>
+              </div>
+            </td>
+            <td nzAlign="right">{{ txn.amount.toLocaleString('de-DE') }} VNĐ</td>
+            <td nzAlign="center">
+              <nz-tag [nzColor]="statusColor(txn.status)">{{ labels[txn.status] }}</nz-tag>
+            </td>
+            <td nzAlign="center">{{ txn.providerStatus || 'Chưa có' }}</td>
+            <td nzAlign="center">
+              <button nz-button nzSize="small" type="button"
+                      [disabled]="refreshing() || detailLoading() || txn.provider !== 'PAYOS'"
+                      (click)="refresh(txn.txnRef)">
+                {{ refreshing() ? 'Đang kiểm tra…' : 'Đồng bộ payOS' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+
+    <p class="drawer-note">
+      Giao dịch cần đối soát phải được phòng khám xử lý riêng. Đồng bộ chỉ tra cứu payOS; không chuyển tiền hoặc ép thành công.
+    </p>
+  </ng-container>
+</nz-drawer>

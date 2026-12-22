@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/components/notifications/**/*.spec.ts",
+    "src/app/services/notification/**/*.spec.ts",
+    "src/app/models/notification.model.spec.ts",
+    "src/app/pages/notifications/**/*.spec.ts"
+  ]
+}

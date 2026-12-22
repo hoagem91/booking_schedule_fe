@@ -57,3 +57,5 @@ logs/
 
 *.cjs
 cjs/
+
+!docs/NOTIFICATION_FE_IMPLEMENTATION.md

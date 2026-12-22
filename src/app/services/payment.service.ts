@@ -37,11 +37,11 @@ export class PaymentService {
   transactions(paymentId: number, page = 0) {
     return this.unwrap(this.http.get<ApiResponse<PaymentPage<PaymentTransaction>>>(`${this.base}/patient/payments/${paymentId}/transactions`, { params: { page, size: 20 } }));
   }
-  searchPayments(filter: PaymentFilter, page = 0) {
-    return this.unwrap(this.http.post<ApiResponse<PaymentPage<Payment>>>(`${this.base}/admin/payments/search`, filter, { params: { page, size: 20 } }));
+  searchPayments(filter: PaymentFilter, page = 0, size = 20) {
+    return this.unwrap(this.http.post<ApiResponse<PaymentPage<Payment>>>(`${this.base}/admin/payments/search`, filter, { params: { page, size } }));
   }
-  searchTransactions(filter: TransactionFilter, page = 0) {
-    return this.unwrap(this.http.post<ApiResponse<PaymentPage<PaymentTransaction>>>(`${this.base}/admin/payments/transactions/search`, filter, { params: { page, size: 20 } }));
+  searchTransactions(filter: TransactionFilter, page = 0, size = 20) {
+    return this.unwrap(this.http.post<ApiResponse<PaymentPage<PaymentTransaction>>>(`${this.base}/admin/payments/transactions/search`, filter, { params: { page, size } }));
   }
   adminPayment(id: number) {
     return this.unwrap(this.http.get<ApiResponse<Payment>>(`${this.base}/admin/payments/${id}`));

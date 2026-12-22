@@ -10,6 +10,10 @@
   },
   "include": [
     "src/app/pages/payment/**/*.spec.ts",
+    "src/app/components/notifications/**/*.spec.ts",
+    "src/app/services/notification/**/*.spec.ts",
+    "src/app/models/notification.model.spec.ts",
+    "src/app/pages/notifications/**/*.spec.ts",
     "src/app/services/payment.service.spec.ts",
     "src/app/utils/payment.utils.spec.ts",
     "src/app/components/assistant-chat/**/*.spec.ts",

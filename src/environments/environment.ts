@@ -10,3 +10,4 @@ export const environment = {
   hostAllow: ['https://prompter-trousers-revered.ngrok-free.dev'],
   version: 'v 1.0.0',
 };
+   

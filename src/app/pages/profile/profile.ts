@@ -20,7 +20,7 @@ export class Profile {
   readonly sectionTitle = computed(() => {
     this.navigation();
     const url = this.router.url.split(/[?#]/)[0];
-    return /\/appointments(?:\/\d+)?$/.test(url) ? 'Lịch hẹn của tôi' : url.endsWith('/insurance') ? 'Bảo hiểm y tế' : 'Hồ sơ cá nhân';
+    return url.endsWith('/notifications') ? 'Thông báo' : /\/appointments(?:\/\d+)?$/.test(url) ? 'Lịch hẹn của tôi' : url.endsWith('/insurance') ? 'Bảo hiểm y tế' : 'Hồ sơ cá nhân';
   });
 
   genderLabel(value: Gender | null): string {

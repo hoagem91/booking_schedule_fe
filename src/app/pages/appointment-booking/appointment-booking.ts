@@ -11,6 +11,7 @@ import { SiteHeader } from '../../components/site-header/site-header';
 import { BookingSummary } from './booking-summary';
 import { AssistantChat } from '../../components/assistant-chat/assistant-chat';
 import { AppointmentService } from '../../services/appointment/appointment.service';
+import { NotificationService } from '../../services/notification/notification.service';
 import { PatientService } from '../../services/patient/patient.service';
 import { AppointmentHistoryItem } from '../../models/appointment.model';
 import { BookingSchedule, BookingService, BookingSpecialty, BookingTimeSlot } from '../../models/booking.model';
@@ -25,6 +26,7 @@ import { NzIconDirective } from 'ng-zorro-antd/icon';
 })
 export class AppointmentBooking {
   private readonly appointmentService = inject(AppointmentService);
+  private readonly notifications = inject(NotificationService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly route = inject(ActivatedRoute);
   private pendingServiceId = this.catalogId('serviceId');
@@ -316,6 +318,7 @@ export class AppointmentBooking {
             return;
           }
           this.accepted.set(true);
+          this.notifications.changed();
           if (!res.result?.id || !res.result.appointmentCode) {
             // An accepted booking must not be retried blindly if its response is incomplete.
             this.notice.set('Yêu cầu đã được tiếp nhận. Vui lòng kiểm tra lịch hẹn của bạn trước khi đặt lại.');

@@ -4,7 +4,9 @@
   <p>Xem thông tin khám và theo dõi lịch hẹn của bạn.</p></header>
 @let item = appointment();
 @if (feedback()) {
-  <div class="feedback" role="status">✓ {{ feedback() }}</div>
+  <div class="feedback" role="status">✓ {{ feedback() }}
+    @if (showNotificationLink()) { <a routerLink="/profile/notifications">Xem thông báo</a> }
+  </div>
 }
 @if (loading()) {
   <div class="state" role="status">Đang tải thông tin lịch hẹn…</div>

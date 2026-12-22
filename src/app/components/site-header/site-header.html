@@ -16,6 +16,7 @@
         </a>
         <span class="utility-divider" aria-hidden="true"></span>
         @if (authenticated()) {
+          <app-notification-bell (opened)="closeMenus()" />
           <div class="account">
             <button type="button" class="account-trigger" [attr.aria-expanded]="accountOpen()" aria-controls="header-account"
               (click)="accountOpen.set(!accountOpen())">
